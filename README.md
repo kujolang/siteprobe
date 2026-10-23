@@ -3,6 +3,7 @@
 [![Version](https://img.shields.io/badge/version-0.4.0-black)](VERSION)
 [![CI](https://github.com/kujolang/siteprobe/actions/workflows/validate.yml/badge.svg)](https://github.com/kujolang/siteprobe/actions/workflows/validate.yml)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+[![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-white.svg)](https://github.com/kujolang/kujo)
 
 SiteProbe is a deterministic, read-only website-intelligence crawler written in
 [Kujo](https://github.com/kujolang/kujo). It turns a bounded same-origin crawl

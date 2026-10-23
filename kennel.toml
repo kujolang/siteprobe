@@ -1,0 +1,29 @@
+[package]
+name = "siteprobe"
+version = "0.4.0"
+description = "Native Kujo website intelligence with bounded deterministic artifacts"
+license = "MIT"
+authors = ["Kujolang <contact@kujolang.ai>"]
+repository = "https://github.com/kujolang/siteprobe"
+documentation = "https://github.com/kujolang/siteprobe#readme"
+readme = "README.md"
+
+[package.exports]
+cli = "src/main.kujo"
+
+[kujo]
+minimum_version = "1.3.1"
+entry = "src/main.kujo"
+sources = ["."]
+includes = ["README.md", "LICENSE", "CHANGELOG.md", "VERSION", "KUJO_REVISION", "kujo.toml", "docs", "examples", "fixtures", "schemas", "scripts", "tests"]
+excludes = [".git", ".siteprobe", ".kennel_tmp", "kennel_packages", "node_modules", "target", "dist", "build", "output", "__pycache__", ".runtime", ".loop-engineering"]
+
+[dependencies]
+
+[scripts]
+verify = "bash scripts/validate.sh"
+
+# The version floor does not replace the source-pinned runtime contract.
+[package.metadata]
+runtime_revision = "2be1f04b89dbecd591ef1af0d68974c05586900e"
+runtime_requirements = "KUJO_REVISION"
