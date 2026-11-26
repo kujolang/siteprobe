@@ -14,9 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           path: siteprobe
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           repository: kujolang/kujo
           ref: 2be1f04b89dbecd591ef1af0d68974c05586900e
           path: kujo

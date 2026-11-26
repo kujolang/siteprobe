@@ -3,7 +3,7 @@ on:
   push:
     tags: ["v*"]
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     strategy:
@@ -22,9 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           path: siteprobe
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           repository: kujolang/kujo
           ref: 2be1f04b89dbecd591ef1af0d68974c05586900e
           path: kujo
@@ -70,9 +72,13 @@ jobs:
             siteprobe/dist/*.sha256
   publish:
     needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           path: dist
