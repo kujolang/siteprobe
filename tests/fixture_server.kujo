@@ -93,7 +93,7 @@ func fixture_loop(listener, base, initial) {
             if path == "/sitemap.xml.gz" {status = 200; body = gzip_compress(decode_base64(encode_base64(routes["/sitemap.xml"][2]))); headers = "Content-Type: application/gzip\r\n"}
             if path == "/" {headers = headers + "Link: </api>; rel=\"alternate\"; type=\"application/json\"\r\nLink: </feed>; rel=\"alternate\"; type=\"application/rss+xml\"\r\n"}
             if path == "/blocked-links" {status = 200; body = "<title>Blocked</title><a href=\"/private/a\">a</a><a href=\"/private/b\">b</a><a href=\"/private/c\">c</a>"}
-            for pair in [["/redirect", "/duplicate"], ["/private-redirect", "/private"], ["/cross-origin-redirect", "https://example.net/escaped"]] {
+            for pair in [["/redirect", "/duplicate"], ["/private-redirect", "/private"], ["/cross-origin-redirect", "https://example.net/escaped"], ["/unsupported-redirect", "mailto:fixture@example.invalid"]] {
                 if path == pair[0] {status = 302; body = ""; headers = "Location: " + pair[1] + "\r\n"}
             }
             if path == "/flaky" {flaky = flaky + 1; status = 200; body = "<title>Recovered</title>"; if flaky < 2 {status = 429; body = ""; headers = "Retry-After: 0\r\n"}}

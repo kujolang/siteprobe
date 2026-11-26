@@ -55,11 +55,18 @@ export func absolute(path) {
     return value
 }
 export func user_agent() {return "Kujo-SiteProbe/" + trim(read_file("VERSION")) + " (+https://github.com/kujolang/siteprobe)"}
-export func safe_text(value) {return regex_replace(to_string(value), "[\\x00-\\x1f\\x7f]", " ")}
+export func safe_text(value) {return regex_replace(to_string(value), "[\\x00-\\x1f\\x7f-\\x9f]", " ")}
+func report_value(value) {
+    mut text := safe_text(value)
+    for pair in [["&", "&amp;"], ["<", "&lt;"], [">", "&gt;"], ["[", "&#91;"], ["]", "&#93;"], ["`", "&#96;"], ["\\", "&#92;"], ["*", "&#42;"], ["_", "&#95;"], ["~", "&#126;"]] {
+        text = replace(text, pair[0], pair[1])
+    }
+    return text
+}
 export func report_text(run, findings, max_tokens) {
     let budget := max_tokens * 4
     mut result := join(["# SiteProbe Report", "", "## Coverage", "", "- Pages inspected: " + to_string(run["counts"]["pages"]), "- Links recorded: " + to_string(run["counts"]["links"]), "- Findings retained: " + to_string(run["counts"]["findings"]), "", "Full machine evidence remains in the run directory.", ""], "\n")
-    for line in ["Target: " + safe_text(run["target"]), "Run: " + safe_text(run["run_id"]), "", "## Attention", ""] {
+    for line in ["Target: " + report_value(run["target"]), "Run: " + safe_text(run["run_id"]), "", "## Attention", ""] {
         if byte_length(result + line + "\n") <= budget {result = result + line + "\n"}
     }
     mut has_important := false
@@ -67,7 +74,7 @@ export func report_text(run, findings, max_tokens) {
     for finding in findings {
         if ! contains(["error", "warning"], finding["severity"]) {continue}
         has_important = true
-        let line := "- [" + safe_text(finding["severity"]) + "] " + safe_text(finding["check"]) + ": " + safe_text(finding["target"]) + "\n"
+        let line := "- [" + safe_text(finding["severity"]) + "] " + safe_text(finding["check"]) + ": " + report_value(finding["target"]) + "\n"
         if byte_length(result + line + omitted) > budget {
             if byte_length(result + omitted) <= budget {result = result + omitted}
             break
@@ -90,12 +97,12 @@ export func nested_set(object, section, key, value) {
 }
 
 export func entry_exists(path) {
-    if ! path_is_dir(dirname(path)) {return false}
-    return contains(list_dir(dirname(path)), basename(path))
+    if path_exists(path) {return true}
+    try {return path_is_symlink(path)} except missing {return false}
 }
 
 export func diagnostic(message) {eprint(safe_text(message))}
-export func terminal_text(value) {return regex_replace(value, "[\\x00-\\x08\\x0b-\\x1f\\x7f]", " ")}
+export func terminal_text(value) {return regex_replace(value, "[\\x00-\\x08\\x0b-\\x1f\\x7f-\\x9f]", " ")}
 
 /// ROBOTS
 
@@ -390,7 +397,7 @@ export func private_reason(url) {
     let result := http_destination_check(url)
     if result["ok"] {return ""}
     let message := result["error"]
-    if contains(lower(message), "private")||contains(lower(message), "non-public")||contains(lower(message), "loopback")||contains(lower(message), "denied") {return message}
+    if contains(lower(message), "private")||contains(lower(message), "non-public")||contains(lower(message), "loopback")||contains(lower(message), "denied") {return "destination is outside the public-network policy"}
     return ""
 }
 /// GET with policy evaluated before every hop. Retries are bounded product policy.
@@ -399,6 +406,12 @@ export func fetch(url, cfg, extra_headers, maximum, policy, pacer, delay) {
 }
 export func fetch_file(url, cfg, maximum, pacer, delay, path, policy) {
     return fetch_into(url, cfg, {"Accept-Encoding": "gzip"}, maximum, policy, pacer, delay, path, url)
+}
+func fetch_error(value) {
+    let message := lower(to_string(value))
+    if contains(message, "timeout")||contains(message, "timed out") {return "HTTP request timed out"}
+    if contains(message, "exceed")||contains(message, "too large") {return "HTTP response exceeded its byte limit"}
+    return "HTTP request could not be completed"
 }
 func fetch_into(url, cfg, extra_headers, maximum, policy, pacer, delay, path, conditional_url) {
     let allowed_origin := origin(url)
@@ -425,7 +438,7 @@ func fetch_into(url, cfg, extra_headers, maximum, policy, pacer, delay, path, co
                 let result := http_request(current, {"method": "GET", "headers": headers, "timeout": cfg["timeout"], "max_response_bytes": maximum, "pin_dns": true, "redirects": "none", "destination_policy": destination_policy})
                 match result {
                     case Ok(value): {response = value}
-                    case Err(message): {last_error = to_string(message)}
+                    case Err(message): {last_error = fetch_error(message)}
                 }
             } else {
                 if path_exists(path) {delete_file(path)}
@@ -433,7 +446,7 @@ func fetch_into(url, cfg, extra_headers, maximum, policy, pacer, delay, path, co
                 try {
                     response = http_get_file_response(current, path, {"headers": headers, "timeout_ms": to_int(max(1, cfg["timeout"] * 1000)), "max_bytes": maximum, "pin_dns": true, "redirects": "none", "destination_policy": destination_policy})
                     response["body"] = ""; response["_body_bytes"] = bytes([])
-                } except err {last_error = to_string(err)}
+                } except err {last_error = fetch_error(err)}
             }
             if response == null {break}
             let status := response["status"]
@@ -442,10 +455,9 @@ func fetch_into(url, cfg, extra_headers, maximum, policy, pacer, delay, path, co
             for name in ["link", "x-robots-tag"] {if has_key(header_values, name) {response_headers[name] = join(header_values[name], ", ")}}
             if contains([301, 302, 303, 307, 308], status)&&get_default(response_headers, "location", "") != "" {
                 let destination := normalize(response_headers["location"], current, cfg)
-                mut to := destination
-                if to == "" {to = response_headers["location"]}
-                redirects = push(redirects, {"from": current, "status": status, "to": to})
-                if destination == ""||origin(destination) != allowed_origin {return {"status": 0, "url": current, "headers": response_headers, "body": "", "raw": bytes([]), "redirects": redirects, "error": "cross-origin redirect blocked"}}
+                redirects = push(redirects, {"from": current, "status": status, "to": destination})
+                if destination == "" {return {"status": 0, "url": current, "headers": {}, "body": "", "raw": bytes([]), "redirects": redirects, "error": "invalid redirect destination"}}
+                if origin(destination) != allowed_origin {return {"status": 0, "url": current, "headers": response_headers, "body": "", "raw": bytes([]), "redirects": redirects, "error": "cross-origin redirect blocked"}}
                 current = destination; hop = hop + 1; continue
             }
             if ! contains([429, 500, 502, 503, 504], status)||attempt >= cfg["retries"] {
@@ -620,6 +632,27 @@ export func signing_key(path) {
     if len(key) < 32 {error("signing key must contain between 32 and 65536 bytes")}
     return key
 }
+func run_inventory(run) {
+    let entries := list_dir(run)
+    if len(entries) > 64 {error("run contains more than 64 entries")}
+    let names := sort(entries)
+    mut total := 0
+    for name in names {
+        if byte_length(name) > 255||regex_match(name, "[\\x00-\\x1f\\x7f-\\x9f:/\\\\]") {error("invalid artifact name")}
+        let path := run + "/" + name
+        if path_is_symlink(path)|| ! path_is_file(path) {
+            if name == "manifest.json" {error("missing or unsafe manifest.json")}
+            error("run directory contains unsafe entries: " + name)
+        }
+        let size := file_size(path)
+        mut limit := 268435456
+        if contains(["manifest.json", "run.json"], name) {limit = 1048576}
+        if size > limit {error("artifact exceeds bounded validation limit: " + name)}
+        total = total + size
+        if total > 1073741824 {error("run exceeds the 1 GiB validation limit")}
+    }
+    return {"names": names, "total_bytes": total}
+}
 export func manifest_write(run, key) {
     mut artifacts := {}
     for name in sort(list_dir(run)) {
@@ -635,26 +668,16 @@ export func manifest_verify(run, key) {
     try {
         let path := run + "/manifest.json"
         if ! path_is_file(path)||path_is_symlink(path) {return ["missing or unsafe manifest.json"]}
-        let manifest := read_json(path)
+        let inventory := run_inventory(run)
+        let manifest := json_file_read(path, 1048576)
         if manifest["schema"] != "siteprobe.manifest/v1" {errors = push(errors, "unsupported manifest schema")}
         if manifest["digest_algorithm"] != "sha256" {errors = push(errors, "unsupported manifest digest algorithm")}
         let artifacts := manifest["artifacts"]
         if ! is_dict(artifacts) {return ["manifest artifacts must be an object"]}
+        if len(keys(artifacts)) > 63 {return ["manifest contains more than 63 artifacts"]}
         for name in required_files() {if ! (has_key(artifacts, name) == 1) {errors = push(errors, "manifest missing required artifacts: " + name)}}
-        for name in keys(artifacts) {
-            let path := run + "/" + name
-            if name == ""||contains(name, "/")||contains(name, "\\")||name == "."||name == ".."||path_is_symlink(path)|| ! path_is_file(path) {errors = push(errors, "manifest artifact missing or unsafe: " + name); continue}
-            if file_size(path) > 268435456 {errors = push(errors, "manifest artifact exceeds validation limit: " + name); continue}
-            let digest := regular_file_digest(path, 268435456)
-            if digest["bytes"] != artifacts[name]["bytes"] {errors = push(errors, "manifest byte count mismatch: " + name)}
-            if digest["sha256"] != artifacts[name]["sha256"] {errors = push(errors, "manifest digest mismatch: " + name)}
-        }
-        for name in list_dir(run) {
-            if name == "manifest.json" {continue}
-            let path := run + "/" + name
-            if path_is_symlink(path)|| ! path_is_file(path) {errors = push(errors, "manifest run contains unsafe entries: " + name)}
-            else if ! (has_key(artifacts, name) == 1) {errors = push(errors, "manifest does not cover artifacts: " + name)}
-        }
+        if len(errors) > 0 {return errors}
+        schema_check(manifest, read_json("schemas/manifest.schema.json"), "manifest.json")
         let signature := manifest["signature"]
         if ! contains(["none", "hmac-sha256"], signature["algorithm"]) {errors = push(errors, "unsupported manifest signature algorithm")}
         else if signature["algorithm"] == "none"&&signature["value"] != "" {errors = push(errors, "unsigned manifest has a signature value")}
@@ -662,6 +685,20 @@ export func manifest_verify(run, key) {
         if key != null {
             if signature["algorithm"] != "hmac-sha256" {errors = push(errors, "manifest is not signed with hmac-sha256")}
             else if ! hmac_sha256_verify(key, to_json(artifacts), signature["value"]) {errors = push(errors, "manifest signature mismatch")}
+        }
+        if len(errors) > 0 {return errors}
+        let names := keys(artifacts)
+        for name in names {
+            if name == "manifest.json"|| ! contains(inventory["names"], name) {errors = push(errors, "manifest artifact missing or unsafe")}
+        }
+        for name in inventory["names"] {
+            if name != "manifest.json"&&has_key(artifacts, name) == 0 {errors = push(errors, "manifest does not cover artifacts: " + name)}
+        }
+        if len(errors) > 0 {return errors}
+        for name in names {
+            let digest := regular_file_digest(run + "/" + name, 268435456)
+            if digest["bytes"] != artifacts[name]["bytes"] {errors = push(errors, "manifest byte count mismatch: " + name)}
+            if digest["sha256"] != artifacts[name]["sha256"] {errors = push(errors, "manifest digest mismatch: " + name)}
         }
     } except err {errors = push(errors, "invalid manifest: " + to_string(err))}
     return errors
@@ -698,20 +735,29 @@ func schema_batch(value, schema, field, label) {
     }
 }
 func edge_identity(source, target, text, rel, internal) {return sha256(to_json([source, target, text, rel, internal]))}
+func read_inventory(run, data, name) {
+    let value := read_json(run + "/" + name + ".json")
+    if get_default(value, "schema", "") != "siteprobe." + name + "/v1"|| ! is_array(get_default(value, name, null)) {error("invalid inventory envelope: " + name + ".json")}
+    if len(value[name]) != data["counts"][name] {error(substring(name, 0, len(name) - 1) + " count mismatch")}
+    schema_batch(value, read_json("schemas/" + name + ".schema.json"), name, name)
+    return value[name]
+}
 func validate_relationships(run, data) {
-    for spec in [["site", ""], ["robots", ""], ["sitemap", "urls"], ["metadata", ""], ["structured-data", "pages"], ["links", "links"], ["redirects", "redirects"]] {
-        let value := read_json(run + "/" + spec[0] + ".json")
-        let schema := read_json("schemas/" + spec[0] + ".schema.json")
-        if spec[1] == "" {schema_check(value, schema, spec[0])} else {schema_batch(value, schema, spec[1], spec[0])}
-    }
     let run_origin := origin(data["target"])
+    let page_schema := read_json("schemas/page.schema.json")
     mut pages := {}; mut edges := {}; mut incoming := {}; mut redirects := {}
     mut titles := {}; mut descriptions := {}; mut structured := {}
     mut crawlable := 0; mut indexable := 0; mut offset := 0; mut retained := 0
+    mut page_key_bytes := 0
     while true {
         let block := chunk(run + "/pages.jsonl", offset)
         for page in block["rows"] {
+            schema_batch(page, page_schema, "links", "pages.jsonl")
             let url := page["normalized_url"]
+            if has_key(pages, url) {error("duplicate page identity: " + url)}
+            if len(pages) >= data["configuration"]["max_pages"]||len(pages) >= 10000 {error("page count exceeds configured bound")}
+            page_key_bytes = page_key_bytes + byte_length(url) + 32
+            if page_key_bytes > 16777216 {error("page identity index exceeds 16 MiB retained-key budget")}
             if page["url"] != url||origin(url) != run_origin||origin(page["final_url"]) != run_origin {error("page origin or identity mismatch")}
             if page["status"] == 200 {crawlable = crawlable + 1}
             if page["indexable"] {indexable = indexable + 1}
@@ -745,21 +791,23 @@ func validate_relationships(run, data) {
         if block["eof"] {break}
         offset = block["offset"]
     }
-    if len(pages) > data["configuration"]["max_pages"] {error("page count exceeds configured bound")}
-    for link in read_json(run + "/links.json")["links"] {
+    if len(pages) != data["counts"]["pages"] {error("page count mismatch")}
+    for link in read_inventory(run, data, "links") {
         if has_key(pages, link["source"]) == 0||link["internal"] != (origin(link["target"]) == run_origin) {error("link graph endpoint or origin mismatch")}
         let id := edge_identity(link["source"], link["target"], link["text"], link["rel"], link["internal"])
         if get_default(edges, id, 0) <= 0 {error("link graph disagrees with pages")}
         edges[id] = edges[id] - 1
     }
     for count in values(edges) {if count != 0 {error("link graph omits page links")}}
-    for hop in read_json(run + "/redirects.json")["redirects"] {
+    for hop in read_inventory(run, data, "redirects") {
         let id := sha256(to_json(hop))
         if get_default(redirects, id, 0) <= 0 {error("redirect inventory disagrees with pages")}
         redirects[id] = redirects[id] - 1
     }
     for count in values(redirects) {if count != 0 {error("redirect inventory omits page redirects")}}
-    let sitemap := read_json(run + "/sitemap.json"); mut members := {}
+    let sitemap := read_json(run + "/sitemap.json")
+    schema_batch(sitemap, read_json("schemas/sitemap.schema.json"), "urls", "sitemap")
+    mut members := {}
     for url in sitemap["urls"] {if origin(url) != run_origin||has_key(members, url) {error("sitemap origin or duplicate member mismatch")}; members[url] = true}
     for url in sitemap["sitemaps"] {if origin(url) != run_origin {error("sitemap source origin mismatch")}}
     for url in keys(pages) {
@@ -767,16 +815,21 @@ func validate_relationships(run, data) {
         if pages[url]["sitemap_member"] != (has_key(members, pages[url]["final_url"]) == 1) {error("page sitemap membership mismatch")}
     }
     let site := read_json(run + "/site.json"); let robots := read_json(run + "/robots.json")
+    schema_check(site, read_json("schemas/site.schema.json"), "site")
+    schema_check(robots, read_json("schemas/robots.schema.json"), "robots")
     if site["target"] != data["target"]||site["origin"] != run_origin||site["robots_url"] != run_origin + "/robots.txt"||robots["url"] != site["robots_url"] {error("site/robots origin mismatch")}
     if site["crawlable_pages"] != crawlable||site["indexable_pages"] != indexable {error("site aggregate page count mismatch")}
     if sort(site["sitemaps"]) != sort(sitemap["sitemaps"])||sort(robots["sitemaps"]) != sort(sitemap["sitemaps"]) {error("sitemap inventory mismatch")}
     let metadata := read_json(run + "/metadata.json")
+    schema_check(metadata, read_json("schemas/metadata.schema.json"), "metadata")
     for pair in [[titles, metadata["titles"]], [descriptions, metadata["descriptions"]]] {
         if sort(keys(pair[0])) != sort(keys(pair[1])) {error("metadata inventory keys disagree with pages")}
         for key in keys(pair[0]) {if sort(pair[0][key]) != sort(pair[1][key]) {error("metadata inventory members disagree with pages")}}
     }
     mut observed := {}
-    for row in read_json(run + "/structured-data.json")["pages"] {
+    let structured_data := read_json(run + "/structured-data.json")
+    schema_batch(structured_data, read_json("schemas/structured-data.schema.json"), "pages", "structured-data")
+    for row in structured_data["pages"] {
         let url := row["url"]
         if has_key(observed, url)||get_default(structured, url, "") != sha256(to_json(row["items"])) {error("structured-data inventory disagrees with pages")}
         observed[url] = true
@@ -796,27 +849,10 @@ export func validate_run(run) {
     }
     if len(errors) > 0 {return errors}
     try {
-        let data := read_json(run + "/run.json")
-        let page_schema := read_json("schemas/page.schema.json")
+        let inventory := run_inventory(run)
+        let data := json_file_read(run + "/run.json", 1048576)
         schema_check(data, read_json("schemas/run.schema.json"), "run.json")
-        mut count := 0; mut offset := 0; mut page_ids := {}
-        while true {
-            let block := chunk(run + "/pages.jsonl", offset)
-            for page in block["rows"] {
-                schema_batch(page, page_schema, "links", "pages.jsonl")
-                let identity := page["normalized_url"]
-                if has_key(page_ids, identity) == 1 {error("duplicate page identity: " + identity)}
-                page_ids[identity] = true; count = count + 1
-            }
-            if block["eof"] {break}
-            offset = block["offset"]
-        }
-        if count != data["counts"]["pages"] {errors = push(errors, "page count mismatch")}
-        for spec in [["links.json", "links"], ["redirects.json", "redirects"]] {
-            let value := read_json(run + "/" + spec[0])
-            if get_default(value, "schema", "") != "siteprobe." + spec[1] + "/v1"|| ! is_array(get_default(value, spec[1], null)) {error("invalid inventory envelope: " + spec[0])}
-            if len(value[spec[1]]) != data["counts"][spec[1]] {errors = push(errors, substring(spec[1], 0, len(spec[1]) - 1) + " count mismatch")}
-        }
+        if inventory["total_bytes"] > data["configuration"]["max_output_bytes"] {return ["run exceeds declared output budget"]}
         validate_relationships(run, data)
         let findings := read_json(run + "/findings.json")
         if len(findings["findings"]) != data["counts"]["findings"] {errors = push(errors, "finding count mismatch")}
@@ -832,13 +868,9 @@ export func validate_run(run) {
         for severity in unique(concat(keys(declared), keys(severity_counts))) {
             if ! contains(["info", "warning", "error"], severity)||get_default(declared, severity, 0) != get_default(severity_counts, severity, 0) {errors = push(errors, "finding severity count mismatch: " + severity)}
         }
-        mut total := 0
-        for name in list_dir(run) {if path_is_file(run + "/" + name) {total = total + file_size(run + "/" + name)}}
-        if total > data["configuration"]["max_output_bytes"] {errors = push(errors, "run exceeds declared output budget")}
-        if entry_exists(run + "/manifest.json") {
+        if contains(inventory["names"], "manifest.json") {
             let manifest_errors := manifest_verify(run, null)
             errors = concat(errors, manifest_errors)
-            if len(manifest_errors) == 0 {schema_check(read_json(run + "/manifest.json"), read_json("schemas/manifest.schema.json"), "manifest.json")}
         }
     } except err {errors = push(errors, to_string(err))}
     return errors

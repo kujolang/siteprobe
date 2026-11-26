@@ -7,7 +7,7 @@
 - Kujo process-level destination restrictions may be stricter; `--allow-private-network` does not override the runtime capability or outbound-policy boundary.
 - The crawl evaluates its parsed `robots.txt` policy by default, including every page redirect destination. Unavailable/denied robots responses abort before crawling; 404/410 mean no rules. `--ignore-robots` is an explicit operator override.
 - Requests are GET-only, identify SiteProbe, have bounded timeouts, retries, pages, depth, retained page structure, bytes, and concurrency, and never submit forms.
-- Redirects that leave the origin are recorded and blocked before DNS resolution or connection.
+- Redirects that leave the origin are recorded and blocked before DNS resolution or connection. Invalid destinations keep the status and source hop with an empty destination. Transport errors omit raw runtime details.
 - Output uses a private staging directory under its explicit parent; existing destination entries, including dangling symlinks, are rejected. OS no-replace rename prevents publication from overwriting a competing destination. Runs are staged beside the destination and atomically published only after analysis and budget checks.
 - Validation rejects symbolic links for every required artifact before any artifact is printed or compared.
 - Responses are capped at 5 MiB per resource. Binary bodies are not retained.
@@ -24,12 +24,14 @@ Local run directories and their parent directories must remain under operator
 control during reads and writes. Artifact validation is not a sandbox against
 concurrent hostile modification of the directory tree.
 
-Manifest input and referenced artifacts are bounded to 256 MiB per file before
-loading/hashing. Empty manifests cannot certify missing required artifacts.
+Validation accepts up to 64 regular entries, 256 MiB per artifact, and 1 GiB
+across a run. Run metadata and manifests are capped at 1 MiB each. Run
+validation checks the recorded output budget before reading page data. Manifest
+verification checks the signature policy and required coverage before hashing.
 Signing-key reads verify regular-file identity on the opened handle and bound
 the read. External sorting opens at most 32 chunk inputs and one merge output.
-Human reports remove ASCII terminal controls and use a deterministic UTF-8 byte
-budget; exact findings remain in JSON. Product commands run directly in Kujo, so their output is not routed through a
+Human reports remove terminal controls, escape Markdown syntax in URL values,
+and use a deterministic UTF-8 byte budget; exact findings remain in JSON. Product commands run directly in Kujo, so their output is not routed through a
 bounded subprocess capture that could truncate JSON. Repository orchestration
 retains detailed command logs separately.
 
@@ -64,5 +66,5 @@ Validation checks duplicate normalized page identities, link/redirect envelope
 shapes, ordered internal/external link partitions when present, and finding severity totals independently of manifest presence. Digest
 verification without a trusted signing key establishes integrity only, not origin.
 
-Integration example error messages use the same ASCII control sanitization as
+Integration example error messages use the same control sanitization as
 product diagnostics while preserving their existing output channels and exit codes.

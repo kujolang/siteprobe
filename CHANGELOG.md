@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Keep invalid redirect destinations and raw transport diagnostics out of crawl artifacts.
+- Bound run and manifest verification before parsing large files, and validate each data inventory in a single pass.
+- Escape Markdown syntax in report URLs and filter additional terminal controls in diagnostics.
+
 ## 0.4.0 - 2026-09-22
 
 - Move maintenance tests, fixtures, benchmarks and package verification to native Kujo; preserve the immutable compatibility oracle.
