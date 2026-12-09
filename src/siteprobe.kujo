@@ -65,27 +65,37 @@ func report_value(value) {
 }
 export func report_text(run, findings, max_tokens) {
     let budget := max_tokens * 4
-    mut result := join(["# SiteProbe Report", "", "## Coverage", "", "- Pages inspected: " + to_string(run["counts"]["pages"]), "- Links recorded: " + to_string(run["counts"]["links"]), "- Findings retained: " + to_string(run["counts"]["findings"]), "", "Full machine evidence remains in the run directory.", ""], "\n")
+    let header := join(["# SiteProbe Report", "", "## Coverage", "", "- Pages inspected: " + to_string(run["counts"]["pages"]), "- Links recorded: " + to_string(run["counts"]["links"]), "- Findings retained: " + to_string(run["counts"]["findings"]), "", "Full machine evidence remains in the run directory.", ""], "\n")
+    mut parts := [header]
+    mut used := byte_length(header)
     for line in ["Target: " + report_value(run["target"]), "Run: " + safe_text(run["run_id"]), "", "## Attention", ""] {
-        if byte_length(result + line + "\n") <= budget {result = result + line + "\n"}
+        let part := line + "\n"
+        let size := byte_length(part)
+        if used + size <= budget {
+            parts = push(parts, part)
+            used = used + size
+        }
     }
     mut has_important := false
     let omitted := "Additional findings omitted by report token budget; see findings.json.\n"
+    let omitted_bytes := byte_length(omitted)
     for finding in findings {
         if ! contains(["error", "warning"], finding["severity"]) {continue}
         has_important = true
         let line := "- [" + safe_text(finding["severity"]) + "] " + safe_text(finding["check"]) + ": " + report_value(finding["target"]) + "\n"
-        if byte_length(result + line + omitted) > budget {
-            if byte_length(result + omitted) <= budget {result = result + omitted}
+        let size := byte_length(line)
+        if used + size + omitted_bytes > budget {
+            if used + omitted_bytes <= budget {parts = push(parts, omitted)}
             break
         }
-        result = result + line
+        parts = push(parts, line)
+        used = used + size
     }
     if ! has_important {
         let line := "- No error or warning findings.\n"
-        if byte_length(result + line) <= budget {result = result + line}
+        if used + byte_length(line) <= budget {parts = push(parts, line)}
     }
-    return result
+    return join(parts, "")
 }
 
 export func nested_set(object, section, key, value) {

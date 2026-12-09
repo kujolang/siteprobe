@@ -202,7 +202,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:91`
+- Source: `siteprobe.kujo:101`
 - Signature: `func(object, section, key, value)`
 
 Documentation needed.
@@ -212,7 +212,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:99`
+- Source: `siteprobe.kujo:109`
 - Signature: `func(path)`
 
 Documentation needed.
@@ -222,7 +222,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:104`
+- Source: `siteprobe.kujo:114`
 - Signature: `func(message)`
 
 Documentation needed.
@@ -232,7 +232,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:105`
+- Source: `siteprobe.kujo:115`
 - Signature: `func(value)`
 
 Documentation needed.
@@ -242,7 +242,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:110`
+- Source: `siteprobe.kujo:120`
 - Signature: `func(text)`
 
 Merge matching robots groups and apply bounded RFC 9309 path matching.
@@ -251,7 +251,7 @@ Merge matching robots groups and apply bounded RFC 9309 path matching.
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:166`
+- Source: `siteprobe.kujo:176`
 - Signature: `func(policy, url)`
 
 Documentation needed.
@@ -261,7 +261,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:182`
+- Source: `siteprobe.kujo:192`
 - Signature: `func(value)`
 
 Documentation needed.
@@ -271,7 +271,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:204`
+- Source: `siteprobe.kujo:214`
 - Signature: `func(value)`
 
 Documentation needed.
@@ -281,7 +281,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:222`
+- Source: `siteprobe.kujo:232`
 - Signature: `func(url, depth)`
 
 PAGE
@@ -290,7 +290,7 @@ PAGE
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:225`
+- Source: `siteprobe.kujo:235`
 - Signature: `func(text)`
 
 Documentation needed.
@@ -300,7 +300,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:231`
+- Source: `siteprobe.kujo:241`
 - Signature: `func(body, base, cfg)`
 
 Extract observed HTML structure from bounded standards-based tokenizer events.
@@ -309,7 +309,7 @@ Extract observed HTML structure from bounded standards-based tokenizer events.
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:347`
+- Source: `siteprobe.kujo:357`
 - Signature: `func(value, base, cfg)`
 
 Parse Link header delimiters outside quoted parameters and angle brackets.
@@ -318,7 +318,7 @@ Parse Link header delimiters outside quoted parameters and angle brackets.
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:383`
+- Source: `siteprobe.kujo:393`
 - Signature: `func(value, separator)`
 
 Documentation needed.
@@ -328,7 +328,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:396`
+- Source: `siteprobe.kujo:406`
 - Signature: `func(url)`
 
 NETWORK
@@ -337,7 +337,7 @@ NETWORK
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:404`
+- Source: `siteprobe.kujo:414`
 - Signature: `func(url, cfg, extra_headers, maximum, policy, pacer, delay)`
 
 GET with policy evaluated before every hop. Retries are bounded product policy.
@@ -346,7 +346,7 @@ GET with policy evaluated before every hop. Retries are bounded product policy.
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:407`
+- Source: `siteprobe.kujo:417`
 - Signature: `func(url, cfg, maximum, pacer, delay, path, policy)`
 
 Documentation needed.
@@ -356,7 +356,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:410`
+- Source: `siteprobe.kujo:420`
 - Signature: `func(value)`
 
 Documentation needed.
@@ -366,7 +366,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:416`
+- Source: `siteprobe.kujo:426`
 - Signature: `func(url, cfg, extra_headers, maximum, policy, pacer, delay, path, conditional_url)`
 
 Documentation needed.
@@ -376,7 +376,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:479`
+- Source: `siteprobe.kujo:489`
 - Signature: `func(raw, content_type)`
 
 Documentation needed.
@@ -386,7 +386,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:487`
+- Source: `siteprobe.kujo:497`
 - Signature: `func(job, cfg, sitemap_urls, policy, pacer, delay)`
 
 Documentation needed.
@@ -396,7 +396,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:531`
+- Source: `siteprobe.kujo:541`
 - Signature: `func(raw)`
 
 Documentation needed.
@@ -406,7 +406,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:539`
+- Source: `siteprobe.kujo:549`
 - Signature: `func()`
 
 ARTIFACTS
@@ -415,7 +415,7 @@ ARTIFACTS
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:540`
+- Source: `siteprobe.kujo:550`
 - Signature: `func(check, target, severity, evidence)`
 
 Documentation needed.
@@ -425,7 +425,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:544`
+- Source: `siteprobe.kujo:554`
 - Signature: `func(pages_path, updated_path, sitemap, target, link_spool, stage, cfg)`
 
 Analyze sorted JSONL in bounded batches, retaining only aggregate indexes.
@@ -434,7 +434,7 @@ Analyze sorted JSONL in bounded batches, retaining only aggregate indexes.
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:623`
+- Source: `siteprobe.kujo:633`
 - Signature: `func(source, schema, name, destination)`
 
 Documentation needed.
@@ -444,7 +444,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:626`
+- Source: `siteprobe.kujo:636`
 - Signature: `func(path)`
 
 Documentation needed.
@@ -454,7 +454,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:635`
+- Source: `siteprobe.kujo:645`
 - Signature: `func(run)`
 
 Documentation needed.
@@ -464,7 +464,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:656`
+- Source: `siteprobe.kujo:666`
 - Signature: `func(run, key)`
 
 Documentation needed.
@@ -474,7 +474,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:666`
+- Source: `siteprobe.kujo:676`
 - Signature: `func(run, key)`
 
 Documentation needed.
@@ -484,7 +484,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:706`
+- Source: `siteprobe.kujo:716`
 - Signature: `func(value, schema)`
 
 Documentation needed.
@@ -494,7 +494,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:717`
+- Source: `siteprobe.kujo:727`
 - Signature: `func(value, schema, label)`
 
 Documentation needed.
@@ -504,7 +504,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:722`
+- Source: `siteprobe.kujo:732`
 - Signature: `func(value, schema, field, label)`
 
 Batch arrays without aggregate constraints, preserving the enclosing schema.
@@ -513,7 +513,7 @@ Batch arrays without aggregate constraints, preserving the enclosing schema.
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:737`
+- Source: `siteprobe.kujo:747`
 - Signature: `func(source, target, text, rel, internal)`
 
 Documentation needed.
@@ -523,7 +523,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:738`
+- Source: `siteprobe.kujo:748`
 - Signature: `func(run, data, name)`
 
 Documentation needed.
@@ -533,7 +533,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:745`
+- Source: `siteprobe.kujo:755`
 - Signature: `func(run, data)`
 
 Documentation needed.
@@ -543,7 +543,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:841`
+- Source: `siteprobe.kujo:851`
 - Signature: `func(run)`
 
 Validate page schemas incrementally; whole pages.jsonl is never loaded.
@@ -552,7 +552,7 @@ Validate page schemas incrementally; whole pages.jsonl is never loaded.
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:879`
+- Source: `siteprobe.kujo:889`
 - Signature: `func(run)`
 
 Store bounded byte offsets instead of retaining complete baseline pages.
@@ -561,7 +561,7 @@ Store bounded byte offsets instead of retaining complete baseline pages.
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:894`
+- Source: `siteprobe.kujo:904`
 - Signature: `func(run, index, url)`
 
 Documentation needed.
@@ -571,7 +571,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:898`
+- Source: `siteprobe.kujo:908`
 - Signature: `func(page, field)`
 
 Documentation needed.
@@ -581,7 +581,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:907`
+- Source: `siteprobe.kujo:917`
 - Signature: `func(old, new)`
 
 Documentation needed.
@@ -591,7 +591,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:942`
+- Source: `siteprobe.kujo:952`
 - Signature: `func(path)`
 
 CRAWL
@@ -600,7 +600,7 @@ CRAWL
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:950`
+- Source: `siteprobe.kujo:960`
 - Signature: `func(stage)`
 
 Documentation needed.
@@ -610,7 +610,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:958`
+- Source: `siteprobe.kujo:968`
 - Signature: `func(stage, cfg, additional)`
 
 Documentation needed.
@@ -620,7 +620,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:962`
+- Source: `siteprobe.kujo:972`
 - Signature: `func(cfg, used)`
 
 Documentation needed.
@@ -630,7 +630,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:965`
+- Source: `siteprobe.kujo:975`
 - Signature: `func(stage, path, rows, cfg)`
 
 Documentation needed.
@@ -640,7 +640,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:971`
+- Source: `siteprobe.kujo:981`
 - Signature: `func(stage, path, value, cfg)`
 
 Documentation needed.
@@ -650,7 +650,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:976`
+- Source: `siteprobe.kujo:986`
 - Signature: `func(stage, source, destination, fields, cfg)`
 
 Documentation needed.
@@ -660,7 +660,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:981`
+- Source: `siteprobe.kujo:991`
 - Signature: `func(target, policy, cfg, pacer, delay, stage)`
 
 Documentation needed.
@@ -670,7 +670,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:1042`
+- Source: `siteprobe.kujo:1052`
 - Signature: `func(target, final_out, out, cfg)`
 
 Documentation needed.
@@ -680,7 +680,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:1172`
+- Source: `siteprobe.kujo:1182`
 - Signature: `func(path)`
 
 Canonicalize existing ancestors and normalize a not-yet-created destination.
@@ -689,7 +689,7 @@ Canonicalize existing ancestors and normalize a not-yet-created destination.
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:1191`
+- Source: `siteprobe.kujo:1201`
 - Signature: `func(root, destination)`
 
 Documentation needed.
@@ -699,7 +699,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:1200`
+- Source: `siteprobe.kujo:1210`
 - Signature: `func(path, output, baseline)`
 
 Documentation needed.
@@ -709,7 +709,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:1213`
+- Source: `siteprobe.kujo:1223`
 - Signature: `func(cfg)`
 
 Documentation needed.
@@ -719,7 +719,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:1238`
+- Source: `siteprobe.kujo:1248`
 - Signature: `func(command)`
 
 CLI
@@ -728,7 +728,7 @@ CLI
 
 - Kind: Function
 - Visibility: Private
-- Source: `siteprobe.kujo:1249`
+- Source: `siteprobe.kujo:1259`
 - Signature: `func(message)`
 
 Documentation needed.
@@ -738,7 +738,7 @@ This symbol was discovered from the source code, but no human-authored documenta
 
 - Kind: Function
 - Visibility: Public
-- Source: `siteprobe.kujo:1250`
+- Source: `siteprobe.kujo:1260`
 - Signature: `func(argv)`
 
 Documentation needed.
