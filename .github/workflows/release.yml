@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
           repository: kujolang/kujo
-          ref: 2be1f04b89dbecd591ef1af0d68974c05586900e
+          ref: 82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
           path: kujo
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2

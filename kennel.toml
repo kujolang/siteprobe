@@ -25,5 +25,5 @@ verify = "bash scripts/validate.sh"
 
 # The version floor does not replace the source-pinned runtime contract.
 [package.metadata]
-runtime_revision = "2be1f04b89dbecd591ef1af0d68974c05586900e"
+runtime_revision = "82c79a67849d8b8c1ddf6998df3a64dea2c7aadc"
 runtime_requirements = "KUJO_REVISION"
