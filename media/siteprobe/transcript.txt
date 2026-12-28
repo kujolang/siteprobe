@@ -1,0 +1,17 @@
+Catch a broken checkout link before customers do.
+
+Give your agent SiteProbe and a local preview.
+
+Have it crawl the cart and fail on errors.
+
+One error. Checkout returns a 404.
+
+The link report points straight to the typo.
+
+Your agent swaps two letters in the source.
+
+Run the same check again. Zero findings.
+
+Compare both runs to see exactly what changed.
+
+SiteProbe. Check the links before you ship.

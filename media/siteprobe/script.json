@@ -1,0 +1,61 @@
+{
+  "model_id": "eleven_v4",
+  "voice_id": "eXpIbVcVbLo8ZJQDlDnl",
+  "settings": {
+    "stability": 0.5
+  },
+  "bed_db": 0,
+  "duck_db": 8,
+  "attack_ms": 180,
+  "release_ms": 350,
+  "cues": [
+    {
+      "start": 0.08,
+      "end": 3.98,
+      "text": "Catch a broken checkout link before customers do."
+    },
+    {
+      "start": 4.08,
+      "end": 7.98,
+      "text": "Give your agent SiteProbe and a local preview.",
+      "spoken": "Give your agent Site Probe and a local preview."
+    },
+    {
+      "start": 8.08,
+      "end": 11.98,
+      "text": "Have it crawl the cart and fail on errors."
+    },
+    {
+      "start": 12.08,
+      "end": 15.98,
+      "text": "One error. Checkout returns a 404.",
+      "spoken": "One error. Checkout returns a four oh four."
+    },
+    {
+      "start": 16.08,
+      "end": 19.98,
+      "text": "The link report points straight to the typo."
+    },
+    {
+      "start": 20.08,
+      "end": 23.98,
+      "text": "Your agent swaps two letters in the source."
+    },
+    {
+      "start": 24.08,
+      "end": 27.98,
+      "text": "Run the same check again. Zero findings."
+    },
+    {
+      "start": 28.08,
+      "end": 31.98,
+      "text": "Compare both runs to see exactly what changed."
+    },
+    {
+      "start": 32.08,
+      "end": 35.98,
+      "text": "SiteProbe. Check the links before you ship.",
+      "spoken": "Site Probe. Check the links before you ship."
+    }
+  ]
+}

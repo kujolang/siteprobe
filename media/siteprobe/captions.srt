@@ -1,0 +1,41 @@
+1
+00:00:00,080 --> 00:00:03,131
+Catch a broken checkout
+link before customers do.
+
+2
+00:00:04,080 --> 00:00:07,098
+Give your agent SiteProbe
+and a local preview.
+
+3
+00:00:08,080 --> 00:00:10,840
+Have it crawl the cart and fail on errors.
+
+4
+00:00:12,080 --> 00:00:15,495
+One error. Checkout returns a 404.
+
+5
+00:00:16,080 --> 00:00:18,632
+The link report points
+straight to the typo.
+
+6
+00:00:20,080 --> 00:00:22,811
+Your agent swaps two
+letters in the source.
+
+7
+00:00:24,080 --> 00:00:27,100
+Run the same check again. Zero findings.
+
+8
+00:00:28,080 --> 00:00:31,222
+Compare both runs to see
+exactly what changed.
+
+9
+00:00:32,080 --> 00:00:35,134
+SiteProbe.
+Check the links before you ship.
