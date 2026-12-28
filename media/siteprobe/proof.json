@@ -1,0 +1,72 @@
+{
+  "Before": {
+    "findings": 1,
+    "findings_by_severity": {
+      "error": 1
+    },
+    "links": 1,
+    "pages": 2,
+    "redirects": 0
+  },
+  "Finding": {
+    "check": "broken-url",
+    "severity": "error",
+    "target": "/checkuot",
+    "evidence": {
+      "error": "HTTP 404",
+      "status": 404
+    }
+  },
+  "Link": {
+    "internal": true,
+    "rel": "",
+    "source": "/",
+    "target": "/checkuot",
+    "text": "Checkout"
+  },
+  "After": {
+    "findings": 0,
+    "findings_by_severity": {},
+    "links": 1,
+    "pages": 2,
+    "redirects": 0
+  },
+  "Pages": [
+    {
+      "url": "/",
+      "status": 200
+    },
+    {
+      "url": "/checkout",
+      "status": 200
+    }
+  ],
+  "Compare": [
+    {
+      "type": "NEW URL",
+      "url": "/checkout"
+    },
+    {
+      "type": "REMOVED URL",
+      "url": "/checkuot"
+    },
+    {
+      "after": [
+        {
+          "rel": "",
+          "text": "Checkout",
+          "url": "/checkout"
+        }
+      ],
+      "before": [
+        {
+          "rel": "",
+          "text": "Checkout",
+          "url": "/checkuot"
+        }
+      ],
+      "type": "LINKS CHANGED",
+      "url": "/"
+    }
+  ]
+}

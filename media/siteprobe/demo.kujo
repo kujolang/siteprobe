@@ -1,0 +1,49 @@
+from tests.fixture_server import fixture_reply, fixture_request
+from tests.support import cli
+func page(title, body) {
+    return "<html lang='en'><head><title>" + title + "</title><meta name='description' content='" + title + " page'></head><body><h1>" + title + "</h1>" + body + "</body></html>"
+}
+func serve(listener, root) {
+    loop {
+        mut conn := null
+        try {conn = tcp_accept(listener)} except err {error("Local preview stopped: " + to_string(err))}
+        mut req := ""
+        while contains(req, "\r\n\r\n") == 0 {
+            let chunk := tcp_receive(conn, 4096)
+            if len(chunk) == 0||len(req) > 32768 {error("bad request")}
+            req = req + chunk
+        }
+        let path := split(req, " ")[1]
+        if path == "/__fixture/stop" {fixture_reply(conn, 200, "{}", ""); break}
+        if path == "/robots.txt" {fixture_reply(conn, 200, "User-agent: *\nAllow: /\n", "Content-Type: text/plain\r\n"); continue}
+        let html := "Content-Type: text/html\r\n"
+        if path == "/" {
+            mut cart := ""
+            try {cart = read_file(root + "/index.html")} except err {error("Cart preview unavailable: " + to_string(err))}
+            fixture_reply(conn, 200, cart, html)
+            continue
+        }
+        if path == "/checkout" {fixture_reply(conn, 200, page("Checkout", "Your order"), html); continue}
+        fixture_reply(conn, 404, page("Missing", "Page unavailable"), html)
+    }
+}
+env_set("KUJO_ALLOW_PRIVATE_NETWORK_DESTINATIONS", "1")
+let root := args()[0]
+let port := random_int(22000, 58000)
+let listener := tcp_listen("127.0.0.1", port)
+let base := "http://127.0.0.1:" + to_string(port) + "/"
+async func start() {serve(listener, root)}
+let task := start()
+for name in ["before", "after"] {
+    mut link := "/checkuot"
+    mut expected := 1
+    if name == "after" {link = "/checkout"; expected = 0}
+    write_file(root + "/index.html", page("Cart", "<a href='" + link + "'>Checkout</a>"), true)
+    let dest := root + "/" + name
+    let run := cli(["crawl", base, "--out", dest, "--allow-private-network", "--max-pages", "3", "--fail-on", "error", "--json"], expected)
+    print(run.stdout)
+    cli(["validate", dest], 0)
+}
+fixture_request(port, "stop", {})
+promise_wait(task)
+print(cli(["compare", root + "/before", root + "/after"], 0).stdout)
